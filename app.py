@@ -13,6 +13,7 @@ from sentence_transformers import SentenceTransformer
 EMBEDDING_MODEL = "all-MiniLM-L6-v2"
 DEFAULT_K = 4
 DEFAULT_THRESHOLD = 0.35
+DEFAULT_GROQ_MODEL = "openai/gpt-oss-20b"
 
 SAMPLE_PROMPTS = [
     "What are the main security risks of LLM agents?",
@@ -20,6 +21,16 @@ SAMPLE_PROMPTS = [
     "How are foundation models changing software engineering?",
     "What safeguards are recommended for agentic systems?",
 ]
+META_QUESTIONS = (
+    "what are you aware of",
+    "what do you know",
+    "what can you answer",
+    "what is your knowledge",
+)
+CORPUS_SCOPE = (
+    "I can answer only from the indexed research papers: "
+    "LLM Agent Security, Physical AI, and Rethinking Software Engineering in the Era of Foundation Models."
+)
 
 st.set_page_config(page_title="Research Paper RAG", page_icon="◈", layout="wide")
 st.markdown(
@@ -75,8 +86,13 @@ def retrieve(question: str, k: int = DEFAULT_K):
 def answer(question: str, chunks: list[dict]) -> str:
     _, _, groq = resources()
     context = "\n\n".join(f"[{c['metadata']['source']}, p. {c['metadata']['page']}]\n{c['text']}" for c in chunks)
+    model_name = os.getenv("GROQ_MODEL", DEFAULT_GROQ_MODEL)
+    # llama-3.3-70b-versatile may still be present in older .env files but is
+    # not available to every Groq project. Use the broadly available model.
+    if model_name == "llama-3.3-70b-versatile":
+        model_name = DEFAULT_GROQ_MODEL
     response = groq.chat.completions.create(
-        model=os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile"),
+        model=model_name,
         messages=[
             {"role": "system", "content": open("prompts.txt", encoding="utf-8").read()},
             {"role": "user", "content": f"Question: {question}\n\nRetrieved context:\n{context}"},
@@ -84,6 +100,11 @@ def answer(question: str, chunks: list[dict]) -> str:
         temperature=0,
     )
     return response.choices[0].message.content
+
+
+def effective_model() -> str:
+    configured = os.getenv("GROQ_MODEL", DEFAULT_GROQ_MODEL)
+    return DEFAULT_GROQ_MODEL if configured == "llama-3.3-70b-versatile" else configured
 
 
 @st.cache_data
@@ -102,12 +123,17 @@ st.markdown(
 )
 
 with st.sidebar:
-    st.markdown("## Retrieval settings")
+    st.markdown("## RAG controls")
+    st.caption("Tune retrieval before asking a question.")
     k = st.slider("Chunks to retrieve (k)", min_value=2, max_value=8, value=DEFAULT_K)
     threshold = st.slider("Minimum similarity", min_value=0.10, max_value=0.90, value=DEFAULT_THRESHOLD, step=0.05)
     st.divider()
-    st.caption(f"Embedding model: `{EMBEDDING_MODEL}`")
-    st.caption(f"Generation model: `{os.getenv('GROQ_MODEL', 'llama-3.3-70b-versatile')}`")
+    st.markdown("### System info")
+    st.caption("Corpus: 3 research papers")
+    st.caption(f"Indexed chunks: {corpus_count()}")
+    st.caption(f"Embeddings: `{EMBEDDING_MODEL}`")
+    st.caption(f"Answer model: `{effective_model()}`")
+    st.caption("Store: local ChromaDB")
 
 left, right = st.columns([3, 1])
 with left:
@@ -133,13 +159,20 @@ ask = st.button("Ask the research assistant", type="primary", use_container_widt
 
 if ask and question.strip():
     try:
+        normalized_question = question.strip().lower()
+        if any(phrase in normalized_question for phrase in META_QUESTIONS):
+            st.markdown("### Answer")
+            st.info(CORPUS_SCOPE)
+            st.caption("This response describes the app's source scope; it does not use outside knowledge.")
+            st.stop()
         with st.spinner("Searching the papers and drafting a cited answer..."):
             chunks = retrieve(question.strip(), k=k)
         if not chunks or chunks[0]["similarity"] < threshold:
             st.warning("I don't have that information.")
         else:
             st.markdown("### Answer")
-            st.markdown(answer(question.strip(), chunks))
+            generated_answer = answer(question.strip(), chunks).replace("<br>", "\n")
+            st.markdown(generated_answer)
             with st.expander(f"Sources · {len(chunks)} retrieved chunks", expanded=True):
                 for chunk in chunks:
                     st.markdown(f"**{chunk['metadata']['source']} · page {chunk['metadata']['page']}** · similarity `{chunk['similarity']:.3f}`")
