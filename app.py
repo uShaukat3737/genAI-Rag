@@ -25,21 +25,30 @@ st.set_page_config(page_title="Research Paper RAG", page_icon="◈", layout="wid
 st.markdown(
     """
     <style>
-    .stApp { background: #f7f8fc; }
+    .stApp { background: #f7f8fc; color: #334155; }
     .block-container { max-width: 1180px; padding-top: 2.2rem; }
-    .hero { background: linear-gradient(135deg, #172554 0%, #312e81 100%); color: white;
-            padding: 2.1rem 2.3rem; border-radius: 22px; margin-bottom: 1.2rem;
-            box-shadow: 0 12px 30px rgba(30, 41, 99, .18); }
-    .hero h1 { margin: 0 0 .35rem 0; font-size: 2.15rem; }
-    .hero p { margin: 0; color: #dbeafe; font-size: 1.03rem; }
-    .eyebrow { text-transform: uppercase; letter-spacing: .14em; font-size: .72rem;
-               font-weight: 700; color: #a5b4fc; margin-bottom: .6rem; }
-    .prompt-label { color: #475569; font-weight: 700; margin: .8rem 0 .45rem; }
-    div.stButton > button { border-radius: 12px; border: 1px solid #dbe3f0; min-height: 3rem;
-                            background: white; color: #1e293b; text-align: left; }
-    div.stButton > button:hover { border-color: #6366f1; color: #3730a3; }
-    [data-testid="stMetric"] { background: white; border: 1px solid #e2e8f0;
-                                 padding: .8rem; border-radius: 14px; }
+    [data-testid="stSidebar"] { background: #eef1f7; border-right: 1px solid #e4e8f0; }
+    [data-testid="stSidebar"] * { color: #334155; }
+    .hero { background: #eef0ff; color: #293056; padding: 1.75rem 2.1rem;
+            border: 1px solid #dfe3fb; border-radius: 18px; margin-bottom: 1.2rem; }
+    .hero h1 { margin: 0 0 .35rem 0; font-size: 2.05rem; color: #293056; }
+    .hero p { margin: 0; color: #58627d; font-size: 1.03rem; }
+    .eyebrow { text-transform: uppercase; letter-spacing: .12em; font-size: .7rem;
+               font-weight: 700; color: #7168b5; margin-bottom: .55rem; }
+    .prompt-label { color: #59657d; font-weight: 700; margin: .8rem 0 .45rem; }
+    div.stButton > button { border-radius: 11px; border: 1px solid #d9deeb; min-height: 2.8rem;
+                            background: #ffffff; color: #39445d; text-align: left;
+                            box-shadow: 0 1px 2px rgba(51, 65, 85, .04); }
+    div.stButton > button:hover { border-color: #a9a4e8; background: #fafaff; color: #4f46a5; }
+    div.stButton > button[kind="primary"] { background: #6d68b5; color: #ffffff;
+                                              border-color: #6d68b5; text-align: center; }
+    div.stButton > button[kind="primary"]:hover { background: #5d589f; border-color: #5d589f; }
+    [data-testid="stMetric"] { background: #ffffff; border: 1px solid #e4e8f0;
+                                 padding: .8rem; border-radius: 14px; box-shadow: none; }
+    [data-testid="stTextArea"] textarea { background: #ffffff; color: #334155;
+                                           border: 1px solid #d9deeb; border-radius: 12px; }
+    [data-testid="stTextArea"] textarea:focus { border-color: #9d98df; box-shadow: 0 0 0 1px #9d98df; }
+    [data-testid="stExpander"] { background: #ffffff; border: 1px solid #e4e8f0; border-radius: 12px; }
     </style>
     """,
     unsafe_allow_html=True,
