@@ -135,6 +135,7 @@ python evaluate.py evaluation.json -k 4
 - `prompts.txt`: system and inference prompts.
 - `data/papers/`: research-paper corpus.
 - `docs/screenshots/`: screenshots used in the submission walkthrough.
+- `report/assignment3_note.pdf`: the required 1-2 page assignment note.
 
 ## Troubleshooting
 
