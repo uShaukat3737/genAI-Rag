@@ -5,5 +5,5 @@ __pycache__/
 chroma_db/
 .streamlit/
 data/processed/
-genAI-Rag-submission.zip
+*.zip
 
